@@ -1,0 +1,34 @@
+{
+  "name": "zc-text",
+  "version": "1.0.0",
+  "description": "单文件 HTML 笔记器",
+  "main": "main.js",
+  "author": "Bells",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.bells.zc-text",
+    "productName": "Zc-Text",
+    "win": {
+      "target": "portable",
+      "icon": "../ICO/雾蒙蒙宇宙第一美女.ico"
+    },
+    "portable": {
+      "artifactName": "Zc-Text.exe"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.ico"
+    ],
+    "extraResources": []
+  }
+}

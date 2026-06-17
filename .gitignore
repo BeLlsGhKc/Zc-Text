@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+
+# 构建产物
+build/dist/
+*.exe
+build/win-unpacked/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# 日志
+*.log
+npm-debug.log*
