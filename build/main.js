@@ -1,5 +1,6 @@
-const { app, BrowserWindow, Menu } = require('electron')
+const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron')
 const path = require('path')
+const fs = require('fs')
 
 // 禁用硬件加速（可选，减少资源占用）
 // app.disableHardwareAcceleration()
@@ -37,6 +38,61 @@ function createWindow() {
     mainWindow = null
   })
 }
+
+// IPC: 打开文件对话框
+ipcMain.handle('open-file', async (event, { filters } = {}) => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile', 'multiSelections'],
+    filters: filters || [
+      { name: '所有文件', extensions: ['*'] }
+    ]
+  })
+
+  if (canceled || !filePaths.length) return { canceled: true }
+
+  try {
+    const results = filePaths.map(fp => ({
+      name: fp.split(/[/\\]/).pop(),
+      content: fs.readFileSync(fp, 'utf-8'),
+      path: fp
+    }))
+    return { canceled: false, files: results }
+  } catch (err) {
+    return { canceled: true, error: err.message }
+  }
+})
+
+// IPC: 保存文件对话框 + 写入
+ipcMain.handle('save-file', async (event, { defaultName, content }) => {
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: defaultName || 'note.html',
+    filters: [
+      { name: 'HTML 文件', extensions: ['html', 'htm'] },
+      { name: '所有文件', extensions: ['*'] }
+    ]
+  })
+
+  if (canceled || !filePath) return { canceled: true }
+
+  try {
+    fs.writeFileSync(filePath, content, 'utf-8')
+    return { canceled: false, filePath }
+  } catch (err) {
+    return { canceled: true, error: err.message }
+  }
+})
+
+// IPC: 直接写回已打开的原文件
+ipcMain.handle('save-existing-file', async (event, { filePath, content }) => {
+  if (!filePath) return { canceled: true, error: '缺少文件路径' }
+
+  try {
+    fs.writeFileSync(filePath, content, 'utf-8')
+    return { canceled: false, filePath }
+  } catch (err) {
+    return { canceled: true, error: err.message }
+  }
+})
 
 // Electron 完成初始化后创建窗口
 app.whenReady().then(() => {

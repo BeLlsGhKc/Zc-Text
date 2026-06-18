@@ -446,6 +446,8 @@
   .toolbar button:focus-visible,
   .toolbar select:focus-visible,
   .toolbar input[type="text"]:focus-visible,
+  .save-dialog input:focus-visible,
+  .save-dialog button:focus-visible,
   .table-dialog input:focus-visible,
   .table-dialog button:focus-visible,
   .custom-select-button:focus-visible,
@@ -472,6 +474,119 @@
     font-size: 12px;
     color: var(--muted);
     white-space: nowrap;
+  }
+
+  .save-dialog-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 102;
+    display: none;
+    padding: 0;
+    background: rgba(34, 45, 65, .12);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .save-dialog-mask.show {
+    display: block;
+  }
+
+  .save-dialog {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: min(380px, calc(100vw - 28px));
+    transform: translate(-50%, -50%);
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, .58);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .74);
+    box-shadow: 0 24px 72px rgba(28, 41, 66, .22), inset 0 1px 0 rgba(255, 255, 255, .68);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+  }
+
+  .save-dialog-title {
+    margin: 0 0 14px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .save-dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .save-dialog input {
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, .62);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .62);
+    box-shadow: inset 0 1px 2px rgba(45, 59, 84, .06);
+    padding: 0 11px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .save-dialog-tip {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .save-fallback-area {
+    display: none;
+    margin: 8px 0 12px;
+    padding: 10px;
+    border: 1px dashed rgba(67, 118, 214, .28);
+    border-radius: 6px;
+    background: rgba(222, 234, 255, .30);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .save-fallback-area.show {
+    display: block;
+  }
+
+  .save-fallback-area a {
+    color: #2e5fa8;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .save-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+  }
+
+  .save-dialog-actions button {
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, .62);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .58);
+    box-shadow: var(--button-shadow);
+    padding: 0 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background .16s ease,
+      box-shadow .16s ease,
+      transform .12s ease;
+  }
+
+  .save-dialog-actions button:hover {
+    background: rgba(255, 255, 255, .78);
+    box-shadow: var(--button-shadow-hover);
+    transform: translateY(-1px);
   }
 
   .table-dialog-mask {
@@ -1303,6 +1418,7 @@
     }
 
     .toolbar::after,
+    .save-dialog-mask,
     .title-extract-mask {
       display: none;
     }
@@ -1400,9 +1516,8 @@
     <button id="newWindowButton" class="new-window-button" type="button" onclick="createNewWindow(event)" title="新建窗口">+</button>
   </div>
   <div class="toolbar">
-    <button type="button" onclick="saveHtml()">保存</button>
+    <button type="button" onclick="saveCurrentFileOrOpenDialog(event)">保存</button>
     <button type="button" onclick="openHtml()">打开</button>
-    <button type="button" onclick="print()">导出</button>
 
     <span class="sep"></span>
 
@@ -1427,12 +1542,29 @@
 
     <!-- 新功能按钮默认放在这里，调整按钮之前 -->
     <button id="titleExtractButton" type="button" onclick="showTitleExtractCard(event)">标题导航</button>
+    <button id="scrollToggleButton" type="button" onclick="togglePageScrollEdge(event)">底部</button>
     <button id="toolbarReorderButton" type="button" onclick="toggleToolbarReorder(event)">调整</button>
 
     <input id="fileImage" type="file" accept="image/*" hidden>
-    <input id="fileOpen" type="file" multiple accept=".html,.htm,.txt,.md,.markdown,.py,.js,.ts,.css,.json,.csv,.java,.c,.cpp,.h,.hpp,.cs,.php,.go,.rs,.sql,.xml,.yaml,.yml,.sh,.bash,.zsh,.ini,.conf,.cfg,text/html,text/plain,text/markdown" hidden>
+    <input id="fileOpen" type="file" multiple hidden>
 
     <span id="status" class="status">未保存</span>
+  </div>
+
+  <div id="saveDialogMask" class="save-dialog-mask" onclick="closeSaveDialog(event)">
+    <div class="save-dialog" onclick="event.stopPropagation()">
+      <p class="save-dialog-title">保存文件</p>
+      <label>
+        文件名
+        <input id="saveFileNameInput" type="text" value="note">
+      </label>
+      <p class="save-dialog-tip">打包成 exe 后，如果系统不弹下载框，会自动给一个备用下载链接。</p>
+      <div id="saveFallbackArea" class="save-fallback-area"></div>
+      <div class="save-dialog-actions">
+        <button type="button" onclick="hideSaveDialog()">取消</button>
+        <button type="button" onclick="confirmSaveHtml()">保存</button>
+      </div>
+    </div>
   </div>
 
   <div id="tableDialogMask" class="table-dialog-mask" onclick="closeTableDialog(event)">
@@ -1539,6 +1671,7 @@
   let imageResizeState = null;
   let toolbarReorderMode = false;
   let draggedToolbarItem = null;
+  const toolbarOrderStorageKey = 'zc-text-toolbar-order-v2';
   let noteWindows = [];
   let activeWindowId = null;
   let windowIdSeed = 1;
@@ -1548,6 +1681,21 @@
 
   document.addEventListener('pointerdown', (event) => {
     lastPointerPosition = { x: event.clientX, y: event.clientY };
+  }, true);
+
+  window.addEventListener('pointerdown', (event) => {
+    const close = event.target && event.target.closest && event.target.closest('.window-tab-close');
+    if (!close) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const id = close.dataset.closeWindowId || (close.closest('.window-tab') && close.closest('.window-tab').dataset.windowId);
+    if (id) {
+      draggedWindowTab = null;
+      closeWindow(id);
+    }
   }, true);
 
   function setStatus(text) {
@@ -1595,12 +1743,75 @@
       }
     });
 
-    setStatus(enabled ? '工具栏排序模式：拖动按钮调整顺序' : '已退出工具栏排序模式');
+    if (!enabled) {
+      saveToolbarOrder();
+    }
+
+    setStatus(enabled ? '工具栏排序模式：拖动按钮调整顺序' : '工具栏顺序已保存');
   }
 
   function getReorderableToolbarItems() {
     return [...document.querySelectorAll('.toolbar > button')]
       .filter(button => button.id !== 'toolbarReorderButton');
+  }
+
+  function getToolbarButtonKey(button) {
+    if (!button) return '';
+    return button.id || button.getAttribute('onclick') || button.textContent.trim();
+  }
+
+  function saveToolbarOrder() {
+    try {
+      const order = getReorderableToolbarItems()
+        .map(getToolbarButtonKey)
+        .filter(Boolean);
+
+      localStorage.setItem(toolbarOrderStorageKey, JSON.stringify(order));
+      return true;
+    } catch (error) {
+      console.warn('save toolbar order failed:', error);
+      return false;
+    }
+  }
+
+  function applySavedToolbarOrder() {
+    const toolbar = document.querySelector('.toolbar');
+    if (!toolbar) return;
+
+    let order = [];
+
+    try {
+      order = JSON.parse(localStorage.getItem(toolbarOrderStorageKey) || '[]');
+    } catch (error) {
+      console.warn('read toolbar order failed:', error);
+      order = [];
+    }
+
+    if (!Array.isArray(order) || !order.length) return;
+
+    const buttonsByKey = new Map(
+      getReorderableToolbarItems().map(button => [getToolbarButtonKey(button), button])
+    );
+    const remainingButtons = getReorderableToolbarItems()
+      .filter(button => !order.includes(getToolbarButtonKey(button)));
+    const orderedButtons = [
+      ...order.map(key => buttonsByKey.get(key)).filter(Boolean),
+      ...remainingButtons
+    ];
+    const reorderButton = document.getElementById('toolbarReorderButton');
+    const fixedAnchor = document.getElementById('fileImage') || document.getElementById('status');
+
+    toolbar.querySelectorAll('.sep').forEach(sep => sep.remove());
+
+    orderedButtons.forEach(button => {
+      if (button && fixedAnchor) {
+        toolbar.insertBefore(button, fixedAnchor);
+      }
+    });
+
+    if (reorderButton && fixedAnchor) {
+      toolbar.insertBefore(reorderButton, fixedAnchor);
+    }
   }
 
   function getToolbarButtonFromEvent(event) {
@@ -1664,7 +1875,8 @@
       if (!toolbarReorderMode) return;
 
       event.preventDefault();
-      setStatus('工具栏顺序已调整，保存 HTML 后会写入文件');
+      saveToolbarOrder();
+      setStatus('工具栏顺序已保存');
     });
 
     toolbar.addEventListener('dragend', () => {
@@ -1672,6 +1884,7 @@
         draggedToolbarItem.classList.remove('toolbar-dragging');
       }
 
+      saveToolbarOrder();
       draggedToolbarItem = null;
     });
   }
@@ -1762,7 +1975,9 @@
       id: createWindowId(),
       title: initialTitle,
       html: page.innerHTML,
-      dirty: false
+      dirty: false,
+      filePath: '',
+      sourceFormat: 'html'
     }];
 
     activeWindowId = noteWindows[0].id;
@@ -1791,6 +2006,7 @@
       close.className = 'window-tab-close';
       close.textContent = '×';
       close.title = '关闭窗口';
+      close.dataset.closeWindowId = item.id;
 
       tab.appendChild(title);
       tab.appendChild(close);
@@ -1808,7 +2024,6 @@
       close.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
-        closeWindow(item.id);
       });
 
       tab.addEventListener('dragstart', event => {
@@ -1842,6 +2057,8 @@
       });
 
       tab.addEventListener('dragend', () => {
+        tab.draggable = true;
+
         if (draggedWindowTab) {
           draggedWindowTab.classList.remove('dragging');
         }
@@ -1882,7 +2099,9 @@
       id: createWindowId(),
       title,
       html: '',
-      dirty: false
+      dirty: false,
+      filePath: '',
+      sourceFormat: 'html'
     };
 
     noteWindows.push(item);
@@ -1904,6 +2123,7 @@
     suppressWindowDirty = true;
 
     activeWindowId = item.id;
+    item.sourceFormat = item.sourceFormat || 'html';
     page.innerHTML = item.html || '';
     document.title = item.title || '未命名';
 
@@ -1922,9 +2142,11 @@
     page.classList.remove('page-switching');
     void page.offsetWidth;
     page.classList.add('page-switching');
+    updateScrollToggleButton();
 
     window.setTimeout(() => {
       page.classList.remove('page-switching');
+      updateScrollToggleButton();
     }, 180);
   }
 
@@ -1936,16 +2158,13 @@
       syncActiveWindowFromPage();
     }
 
-    if (shouldPromptForWindow(item)) {
-      const ok = confirm('窗口“' + item.title + '”有未保存内容，确定关闭吗？');
-      if (!ok) return;
-    }
-
     if (noteWindows.length === 1) {
       suppressWindowDirty = true;
       item.title = '未命名';
       item.html = '';
       item.dirty = false;
+      item.filePath = '';
+      item.sourceFormat = 'html';
       activeWindowId = item.id;
       page.innerHTML = '';
       document.title = item.title;
@@ -2013,10 +2232,12 @@
   }
 
   function isWindowShortcutDialogOpen() {
+    const saveMask = document.getElementById('saveDialogMask');
     const tableMask = document.getElementById('tableDialogMask');
     const codeMask = document.getElementById('codeDialogMask');
 
     return (
+      (saveMask && saveMask.classList.contains('show')) ||
       (tableMask && tableMask.classList.contains('show')) ||
       (codeMask && codeMask.classList.contains('show'))
     );
@@ -2858,9 +3079,20 @@
       status.textContent = '未保存';
     }
 
+    const saveMask = clone.querySelector('#saveDialogMask');
+    const saveFallback = clone.querySelector('#saveFallbackArea');
     const titleMask = clone.querySelector('#titleExtractMask');
     const titleList = clone.querySelector('#titleExtractList');
     const titleSummary = clone.querySelector('#titleExtractSummary');
+
+    if (saveMask) {
+      saveMask.classList.remove('show');
+    }
+
+    if (saveFallback) {
+      saveFallback.classList.remove('show');
+      saveFallback.innerHTML = '';
+    }
 
     if (titleMask) {
       titleMask.classList.remove('show');
@@ -2887,6 +3119,26 @@
     if (hasDirtyWindows()) {
       event.preventDefault();
       event.returnValue = '';
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const saveMask = document.getElementById('saveDialogMask');
+    if (saveMask && saveMask.classList.contains('show')) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        hideSaveDialog();
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        const targetId = event.target && event.target.id;
+        if (targetId === 'saveFileNameInput') {
+          event.preventDefault();
+          confirmSaveHtml();
+          return;
+        }
+      }
     }
   });
 
@@ -2986,7 +3238,7 @@
 
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
-      saveHtml();
+      saveCurrentFileOrOpenDialog(event);
     }
 
     if (event.key === 'Tab') {
@@ -3080,7 +3332,9 @@
       id: createWindowId(),
       title: getCleanWindowTitle(title || getNextWindowTitle()),
       html: '',
-      dirty: false
+      dirty: false,
+      filePath: '',
+      sourceFormat: 'html'
     };
 
     noteWindows.push(item);
@@ -3105,17 +3359,19 @@
     const ext = getFileExt(file.name);
 
     if (ext === 'html' || ext === 'htm') return true;
-    if (ext === 'md' || ext === 'markdown') return true;
-    if (isCodeExt(ext)) return true;
+    if (isEditableTextExt(ext)) return true;
+    if (isKnownTextFileName(file.name)) return true;
     if ((file.type || '').startsWith('text/')) return true;
 
     return false;
   }
 
   async function buildImportResultFromFile(file) {
-    const text = await file.text();
+    const text = await readImportFileText(file);
     const ext = getFileExt(file.name);
     const baseTitle = stripExt(file.name);
+    const sourcePath = getImportFilePath(file);
+    const canSaveBackToSource = Boolean(sourcePath);
 
     if (ext === 'html' || ext === 'htm') {
       const parser = new DOMParser();
@@ -3127,6 +3383,8 @@
           html: importedPage.innerHTML,
           title: doc.title || baseTitle,
           dirty: false,
+          filePath: canSaveBackToSource ? sourcePath : '',
+          sourceFormat: 'html',
           status: '已打开 HTML 笔记：' + file.name
         };
       }
@@ -3135,25 +3393,20 @@
         html: doc.body ? doc.body.innerHTML : textToHtml(text),
         title: baseTitle,
         dirty: false,
+        filePath: canSaveBackToSource ? sourcePath : '',
+        sourceFormat: 'html',
         status: '已打开普通 HTML：' + file.name
       };
     }
 
-    if (ext === 'md' || ext === 'markdown') {
+    if (isEditableTextExt(ext) || isKnownTextFileName(file.name) || (file.type || '').startsWith('text/')) {
       return {
-        html: markdownToHtml(text),
+        html: createCodeBlockHtmlFromText(text, normalizeCodeLanguage(ext || getKnownTextFileLanguage(file.name) || 'text')),
         title: baseTitle,
-        dirty: true,
-        status: '已导入 Markdown：' + file.name + '，保存后会变成单文件 HTML'
-      };
-    }
-
-    if (isCodeExt(ext)) {
-      return {
-        html: createCodeBlockHtmlFromText(text, normalizeCodeLanguage(ext)),
-        title: baseTitle,
-        dirty: true,
-        status: '已导入代码文件：' + file.name + '，保存后会变成单文件 HTML'
+        dirty: false,
+        filePath: canSaveBackToSource ? sourcePath : '',
+        sourceFormat: 'text',
+        status: '已打开文本文件：' + file.name
       };
     }
 
@@ -3161,8 +3414,22 @@
       html: textToHtml(text),
       title: baseTitle,
       dirty: true,
+      filePath: '',
+      sourceFormat: 'html',
       status: '已导入文本文件：' + file.name + '，保存后会变成单文件 HTML'
     };
+  }
+
+  async function readImportFileText(file) {
+    if (file && typeof file.text === 'function') {
+      return file.text();
+    }
+
+    return String(file && file.content !== undefined ? file.content : '');
+  }
+
+  function getImportFilePath(file) {
+    return String((file && (file.path || file.filePath)) || '');
   }
 
   async function importFileToWindow(file, forceNewWindow = false) {
@@ -3191,6 +3458,8 @@
       active.title = document.title;
       active.html = page.innerHTML;
       active.dirty = Boolean(result.dirty);
+      active.filePath = result.filePath || '';
+      active.sourceFormat = result.sourceFormat || 'html';
     }
 
     renderWindowTabs();
@@ -3245,10 +3514,49 @@
 
   function isCodeExt(ext) {
     return [
-      'py', 'js', 'ts', 'css', 'json', 'java', 'c', 'cpp', 'h', 'hpp',
-      'cs', 'php', 'go', 'rs', 'sql', 'xml', 'yaml', 'yml', 'csv',
-      'sh', 'bash', 'zsh', 'ini', 'conf', 'cfg'
+      'py', 'js', 'jsx', 'ts', 'tsx', 'css', 'scss', 'sass', 'less',
+      'vue', 'svelte', 'astro',
+      'json', 'jsonl', 'java', 'c', 'cc', 'cpp', 'cxx', 'h', 'hh', 'hpp',
+      'cs', 'php', 'go', 'rs', 'rb', 'swift', 'kt', 'kts', 'dart',
+      'lua', 'r', 'pl', 'pm', 'scala', 'clj', 'ex', 'exs', 'erl', 'hrl',
+      'fs', 'fsx', 'vb', 'm', 'mm',
+      'sql', 'xml', 'html', 'htm', 'yaml', 'yml', 'toml', 'csv',
+      'sh', 'bash', 'zsh', 'ps1', 'bat', 'cmd', 'ini', 'conf', 'cfg',
+      'env', 'properties', 'gradle', 'proto', 'graphql', 'gql', 'tex',
+      'gitignore', 'dockerfile', 'makefile'
     ].includes(ext);
+  }
+
+  function isPlainTextExt(ext) {
+    return [
+      'txt', 'text', 'md', 'markdown', 'log', 'rst', 'adoc'
+    ].includes(ext);
+  }
+
+  function isEditableTextExt(ext) {
+    return isPlainTextExt(ext) || isCodeExt(ext);
+  }
+
+  function isKnownTextFileName(filename) {
+    return Boolean(getKnownTextFileLanguage(filename));
+  }
+
+  function getKnownTextFileLanguage(filename) {
+    const name = String(filename || '').split(/[\\/]/).pop().toLowerCase();
+    const knownNames = {
+      dockerfile: 'dockerfile',
+      makefile: 'makefile',
+      'cmakelists.txt': 'cmake',
+      '.gitignore': 'gitignore',
+      '.gitattributes': 'gitignore',
+      '.env': 'env',
+      '.npmrc': 'ini',
+      '.yarnrc': 'ini',
+      '.prettierrc': 'json',
+      '.eslintrc': 'json'
+    };
+
+    return knownNames[name] || '';
   }
 
   function textToHtml(text) {
@@ -3394,7 +3702,24 @@
     imageInput.click();
   }
 
-  function openHtml() {
+  async function openHtml() {
+    if (window.electronAPI && window.electronAPI.openFile) {
+      const result = await window.electronAPI.openFile({});
+
+      if (result && result.error) {
+        setStatus('打开文件失败：' + result.error);
+        return;
+      }
+
+      if (!result || result.canceled) return;
+
+      const imported = await importFilesToWindows(result.files || []);
+      if (!imported) {
+        setStatus('没有可打开的文本类文件');
+      }
+      return;
+    }
+
     openInput.click();
   }
 
@@ -3583,20 +3908,157 @@
     return escapeHtml(text).replace(/\s+/g, '-');
   }
 
-  function saveHtml() {
+  function getDefaultSaveName() {
+    const active = getActiveWindow();
+    const title = active && active.title ? active.title : document.title;
+
+    return (title || 'note').replace(/\.html?$/i, '') || 'note';
+  }
+
+  function canSaveBackToOriginalFile(item) {
+    if (!item || !item.filePath) return false;
+    return item.sourceFormat === 'html' || item.sourceFormat === 'text';
+  }
+
+  async function saveCurrentFileOrOpenDialog(event = null) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    syncActiveWindowFromPage();
+
+    const active = getActiveWindow();
+    if (!canSaveBackToOriginalFile(active)) {
+      openSaveDialog(event);
+      return;
+    }
+
+    await saveHtmlToOriginalFile(active);
+  }
+
+  async function saveHtmlToOriginalFile(active) {
     if (toolbarReorderMode) {
       setToolbarReorderMode(false);
     }
 
-    const titleInput = prompt('文件名：', document.title || 'note');
-
-    if (titleInput === null) {
-      setStatus('已取消保存');
-      focusPage();
+    if (!window.electronAPI || !window.electronAPI.saveExistingFile) {
+      openSaveDialog();
       return;
     }
 
-    const title = titleInput.trim();
+    if (active.sourceFormat === 'html') {
+      highlightAllCodeBlocks(false);
+    }
+
+    syncActiveWindowFromPage();
+
+    const content = getOriginalFileSaveSnapshot(active);
+    setStatus('正在保存到原文件...');
+
+    const result = await tryElectronSaveExistingFile(active.filePath, content);
+
+    if (result === 'saved') {
+      lastSavedHtml = content;
+      active.html = page.innerHTML;
+      active.title = getCleanWindowTitle(document.title || active.title);
+      active.dirty = false;
+      renderWindowTabs();
+      setStatus('已保存到原文件：' + active.filePath);
+      return;
+    }
+
+    setStatus('保存原文件失败，已打开另存为');
+    openSaveDialog();
+  }
+
+  function getOriginalFileSaveSnapshot(item) {
+    if (item && item.sourceFormat === 'text') {
+      return getPlainTextSaveSnapshot();
+    }
+
+    return getSaveHtmlSnapshot();
+  }
+
+  function getPlainTextSaveSnapshot() {
+    const codeBlocks = page.querySelectorAll('.code-block code');
+
+    if (codeBlocks.length) {
+      return [...codeBlocks]
+        .map(code => code.textContent || '')
+        .join(codeBlocks.length > 1 ? '\n\n' : '');
+    }
+
+    return (page.innerText || '')
+      .replace(/\u200B/g, '');
+  }
+
+  function openSaveDialog(event = null) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const mask = document.getElementById('saveDialogMask');
+    const input = document.getElementById('saveFileNameInput');
+    const fallback = document.getElementById('saveFallbackArea');
+
+    if (!mask || !input) return;
+
+    input.value = getDefaultSaveName();
+
+    if (fallback) {
+      fallback.classList.remove('show');
+      fallback.innerHTML = '';
+    }
+
+    mask.classList.add('show');
+
+    window.setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 0);
+  }
+
+  function hideSaveDialog() {
+    const mask = document.getElementById('saveDialogMask');
+    if (mask) mask.classList.remove('show');
+
+    const fallback = document.getElementById('saveFallbackArea');
+    if (fallback) {
+      fallback.classList.remove('show');
+      fallback.innerHTML = '';
+    }
+
+    focusPage();
+  }
+
+  function closeSaveDialog(event) {
+    if (event && event.target && event.target.id === 'saveDialogMask') {
+      hideSaveDialog();
+    }
+  }
+
+  async function confirmSaveHtml() {
+    const input = document.getElementById('saveFileNameInput');
+    const titleInput = input ? input.value : getDefaultSaveName();
+
+    await saveHtml(titleInput);
+  }
+
+  function sanitizeSaveFileName(name) {
+    return String(name || 'note')
+      .replace(/\.html?$/i, '')
+      .replace(/[\\/:*?"<>|]/g, '-')
+      .trim() || 'note';
+  }
+
+  async function saveHtml(titleInput = null) {
+    if (toolbarReorderMode) {
+      setToolbarReorderMode(false);
+    }
+
+    const title = sanitizeSaveFileName(titleInput === null ? getDefaultSaveName() : titleInput);
 
     if (!title) {
       setStatus('文件名为空，已取消保存');
@@ -3606,13 +4068,12 @@
 
     highlightAllCodeBlocks(false);
 
-    document.title = title.replace(/\.html?$/i, '') || 'note';
+    document.title = title;
     syncActiveWindowFromPage();
 
     const active = getActiveWindow();
     if (active) {
       active.title = document.title;
-      active.dirty = false;
     }
 
     renderWindowTabs();
@@ -3621,18 +4082,162 @@
     const html = getSaveHtmlSnapshot();
     lastSavedHtml = html;
 
+    const filename = document.title + '.html';
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+
+    const electronSaveResult = await tryElectronSaveFile(html, filename);
+
+    if (electronSaveResult.status === 'saved') {
+      if (active) {
+        active.dirty = false;
+        if (electronSaveResult.filePath) {
+          active.filePath = electronSaveResult.filePath;
+          active.sourceFormat = 'html';
+        }
+      }
+
+      renderWindowTabs();
+      hideSaveDialog();
+      setStatus('已保存为单文件 HTML');
+      return;
+    }
+
+    if (electronSaveResult.status === 'canceled') {
+      setStatus('已取消保存');
+      return;
+    }
+
+    const nativeSaveResult = await tryNativeSaveFile(blob, filename);
+
+    if (nativeSaveResult === 'saved') {
+      if (active) {
+        active.dirty = false;
+      }
+
+      renderWindowTabs();
+      hideSaveDialog();
+      setStatus('已保存为单文件 HTML');
+      return;
+    }
+
+    if (nativeSaveResult === 'canceled') {
+      setStatus('已取消保存');
+      return;
+    }
+
+    triggerDownloadWithFallback(blob, filename);
+  }
+
+  async function tryElectronSaveExistingFile(filePath, content) {
+    try {
+      const result = await window.electronAPI.saveExistingFile({
+        filePath,
+        content
+      });
+
+      if (result && !result.canceled) return 'saved';
+
+      if (result && result.error) {
+        console.warn('save existing file failed:', result.error);
+      }
+
+      return 'failed';
+    } catch (error) {
+      console.warn('save existing file failed:', error);
+      return 'failed';
+    }
+  }
+
+  async function tryElectronSaveFile(content, filename) {
+    if (!window.electronAPI || !window.electronAPI.saveFile) {
+      return { status: 'unavailable', filePath: '' };
+    }
+
+    try {
+      const result = await window.electronAPI.saveFile({
+        defaultName: filename,
+        content
+      });
+
+      if (result && result.canceled) {
+        if (result.error) {
+          console.warn('electron save failed:', result.error);
+          return { status: 'failed', filePath: '' };
+        }
+
+        return { status: 'canceled', filePath: '' };
+      }
+
+      return { status: 'saved', filePath: result && result.filePath ? result.filePath : '' };
+    } catch (error) {
+      console.warn('electron save failed:', error);
+      return { status: 'failed', filePath: '' };
+    }
+  }
+
+  async function tryNativeSaveFile(blob, filename) {
+    if (!window.showSaveFilePicker) return 'unavailable';
+
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{
+          description: 'HTML 文件',
+          accept: { 'text/html': ['.html'] }
+        }]
+      });
+
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+
+      return 'saved';
+    } catch (error) {
+      if (error && error.name === 'AbortError') {
+        setStatus('已取消保存');
+        return 'canceled';
+      }
+
+      console.warn('native save failed:', error);
+      return 'failed';
+    }
+  }
+
+  function triggerDownloadWithFallback(blob, filename) {
     const url = URL.createObjectURL(blob);
+    const fallback = document.getElementById('saveFallbackArea');
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = document.title + '.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
 
-    URL.revokeObjectURL(url);
-    setStatus('已保存为单文件 HTML');
+      if (fallback) {
+        fallback.innerHTML =
+          '如果 exe 里没有弹出保存/下载窗口，点这里手动保存：' +
+          '<a download="' + escapeHtml(filename) + '" href="' + url + '">下载 ' + escapeHtml(filename) + '</a>';
+        fallback.classList.add('show');
+      }
+
+      setStatus('已生成保存文件。如果没有弹窗，请点备用下载链接');
+      window.setTimeout(() => URL.revokeObjectURL(url), 120000);
+    } catch (error) {
+      console.warn('download fallback failed:', error);
+
+      if (fallback) {
+        fallback.innerHTML =
+          '当前 exe 外壳拦截了浏览器下载。需要用支持下载的 WebView/Electron 配置，或换用浏览器打开后保存。';
+        fallback.classList.add('show');
+      }
+
+      setStatus('保存被 exe 外壳拦截');
+      window.setTimeout(() => URL.revokeObjectURL(url), 120000);
+    }
   }
 
   function normalizeOldCodeBlocks() {
@@ -4037,7 +4642,48 @@
   document.querySelector('.page-wrap').addEventListener('scroll', () => {
     hideTableDeleteButton();
     hideImageSizePopover();
+    updateScrollToggleButton();
   });
+
+  function getPageScroller() {
+    return document.querySelector('.page-wrap');
+  }
+
+  function isPageScrolledToBottom(scroller) {
+    if (!scroller) return false;
+    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    return maxScroll > 2 && scroller.scrollTop >= maxScroll - 6;
+  }
+
+  function updateScrollToggleButton() {
+    const button = document.getElementById('scrollToggleButton');
+    const scroller = getPageScroller();
+    if (!button || !scroller) return;
+
+    button.textContent = isPageScrolledToBottom(scroller) ? '顶部' : '底部';
+    button.title = button.textContent === '顶部' ? '回到顶部' : '一键到底';
+  }
+
+  function togglePageScrollEdge(event = null) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const scroller = getPageScroller();
+    if (!scroller) return;
+
+    const targetTop = isPageScrolledToBottom(scroller)
+      ? 0
+      : Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+
+    scroller.scrollTo({
+      top: targetTop,
+      behavior: 'smooth'
+    });
+
+    window.setTimeout(updateScrollToggleButton, 220);
+  }
 
   window.addEventListener('resize', () => {
     hideTableDeleteButton();
@@ -4045,8 +4691,10 @@
   });
 
   wrapLooseImages();
+  applySavedToolbarOrder();
   initToolbarReorder();
   initWindowBar();
+  updateScrollToggleButton();
 
   document.querySelector('.toolbar').addEventListener('mousedown', () => {
     savePageSelection();
