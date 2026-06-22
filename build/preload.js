@@ -13,5 +13,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   saveFile: (options) => ipcRenderer.invoke('save-file', options),
   saveExistingFile: (options) => ipcRenderer.invoke('save-existing-file', options),
-  openFile: (options) => ipcRenderer.invoke('open-file', options)
+  openFile: (options) => ipcRenderer.invoke('open-file', options),
+  // 监听从命令行传入的文件
+  onOpenFilesFromCommandLine: (callback) => {
+    ipcRenderer.on('open-files-from-command-line', (event, files) => {
+      callback(files)
+    })
+  }
 })
