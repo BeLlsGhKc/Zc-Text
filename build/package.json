@@ -1,7 +1,7 @@
 {
   "name": "zc-text",
-  "version": "1.0.0",
-  "description": "单文件 HTML 笔记器",
+  "version": "2.0.0",
+  "description": "Zc-Text",
   "main": "main.js",
   "author": "Bells",
   "license": "MIT",

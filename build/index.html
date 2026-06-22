@@ -446,6 +446,7 @@
   .toolbar button:focus-visible,
   .toolbar select:focus-visible,
   .toolbar input[type="text"]:focus-visible,
+  .other-tools-card button:focus-visible,
   .save-dialog input:focus-visible,
   .save-dialog button:focus-visible,
   .table-dialog input:focus-visible,
@@ -462,6 +463,55 @@
     height: 24px;
     background: linear-gradient(180deg, transparent, rgba(94, 110, 138, .32), transparent);
     margin: 0 2px;
+  }
+
+  .other-tools-card {
+    position: fixed;
+    z-index: 90;
+    display: none;
+    grid-template-columns: repeat(2, minmax(76px, 1fr));
+    gap: 8px;
+    min-width: 184px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, .64);
+    border-radius: 8px;
+    background: rgba(245, 249, 255, .92);
+    box-shadow: 0 16px 38px rgba(31, 45, 71, .16), inset 0 1px 0 rgba(255, 255, 255, .68);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  .other-tools-card.show {
+    display: grid;
+    animation: otherToolsIn .16s ease;
+  }
+
+  .other-tools-card button {
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, .62);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .62);
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 14px;
+    box-shadow: var(--button-shadow);
+    cursor: pointer;
+  }
+
+  .other-tools-card button:hover {
+    background: rgba(255, 255, 255, .82);
+    box-shadow: var(--button-shadow-hover);
+  }
+
+  @keyframes otherToolsIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 
   .status {
@@ -1230,7 +1280,8 @@
   }
 
   .title-jump-flash {
-    animation: titleJumpFlash .70s ease;
+    animation: titleJumpBounce 1.65s cubic-bezier(.22, .86, .28, 1) both;
+    will-change: transform, background-color, box-shadow;
   }
 
   .title-jump-range-flash {
@@ -1240,15 +1291,32 @@
     border-radius: 6px;
     background: rgba(67, 118, 214, .16);
     box-shadow: 0 0 0 4px rgba(67, 118, 214, .08);
-    animation: titleRangeFlash .76s ease forwards;
+    animation: titleRangeFlash 1.65s cubic-bezier(.22, .86, .28, 1) forwards;
   }
 
-  @keyframes titleJumpFlash {
+  @keyframes titleJumpBounce {
     0% {
+      transform: translateY(0) scale(1);
+      background: rgba(67, 118, 214, .10);
+      box-shadow: 0 0 0 3px rgba(67, 118, 214, .06);
+    }
+    22% {
+      transform: translateY(-12px) scale(1.035);
       background: rgba(67, 118, 214, .18);
-      box-shadow: 0 0 0 4px rgba(67, 118, 214, .10);
+      box-shadow: 0 0 0 7px rgba(67, 118, 214, .10);
+    }
+    58% {
+      transform: translateY(-12px) scale(1.035);
+      background: rgba(67, 118, 214, .18);
+      box-shadow: 0 0 0 7px rgba(67, 118, 214, .10);
+    }
+    78% {
+      transform: translateY(-6px) scale(1.018);
+      background: rgba(67, 118, 214, .12);
+      box-shadow: 0 0 0 5px rgba(67, 118, 214, .07);
     }
     100% {
+      transform: translateY(0) scale(1);
       background: transparent;
       box-shadow: none;
     }
@@ -1256,12 +1324,24 @@
 
   @keyframes titleRangeFlash {
     0% {
+      opacity: .72;
+      transform: translateY(0) scale(1);
+    }
+    22% {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(-12px) scale(1.02);
+    }
+    58% {
+      opacity: 1;
+      transform: translateY(-12px) scale(1.02);
+    }
+    78% {
+      opacity: .82;
+      transform: translateY(-6px) scale(1.01);
     }
     100% {
       opacity: 0;
-      transform: scale(1.015);
+      transform: translateY(0) scale(1);
     }
   }
 
@@ -1306,6 +1386,8 @@
     padding: 9px 11px;
     vertical-align: top;
     background: rgba(255, 255, 255, .20);
+    /* 表格默认左对齐 */
+    text-align: left;
   }
 
   #page th:last-child,
@@ -1331,6 +1413,8 @@
     margin: 14px 0;
     overflow: hidden;
     box-shadow: 0 12px 30px rgba(31, 45, 71, .08), inset 0 1px 0 rgba(255, 255, 255, .60);
+    /* 代码块强制左对齐，避免继承表格单元格的对齐方式 */
+    text-align: left;
   }
 
   #page .code-header {
@@ -1358,6 +1442,8 @@
     background: transparent;
     border: none;
     overflow-x: auto;
+    /* 代码块强制左对齐 */
+    text-align: left;
   }
 
   #page pre code {
@@ -1372,6 +1458,8 @@
     color: #253041;
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     font-size: 14px;
+    /* 代码块强制左对齐 */
+    text-align: left;
   }
 
   #page code:not(pre code) {
@@ -1527,16 +1615,19 @@
 
     <span class="sep"></span>
 
+    <button type="button" onclick="setTableCellAlign('left')" title="表格左对齐">左</button>
+    <button type="button" onclick="setTableCellAlign('center')" title="表格居中">中</button>
+    <button type="button" onclick="setTableCellAlign('right')" title="表格右对齐">右</button>
+
+    <span class="sep"></span>
+
     <button type="button" onclick="cmd('bold')"><b>B</b></button>
     <button type="button" onclick="cmd('underline')"><u>U</u></button>
     <button type="button" onclick="cmd('strikeThrough')"><span style="text-decoration: line-through;">S</span></button>
 
     <span class="sep"></span>
 
-    <button type="button" onclick="cmd('insertUnorderedList')">列表</button>
-    <button type="button" onclick="cmd('insertOrderedList')">编号</button>
-    <button type="button" onclick="print()">打印</button>
-    <button type="button" onclick="highlightAllCodeBlocks()">代码高亮</button>
+    <button id="otherToolsButton" type="button" onclick="toggleOtherToolsCard(event)" aria-expanded="false">其他</button>
 
     <span class="sep"></span>
 
@@ -1549,6 +1640,13 @@
     <input id="fileOpen" type="file" multiple hidden>
 
     <span id="status" class="status">未保存</span>
+  </div>
+
+  <div id="otherToolsCard" class="other-tools-card" onclick="event.stopPropagation()">
+    <button type="button" onclick="cmd('insertUnorderedList')">列表</button>
+    <button type="button" onclick="cmd('insertOrderedList')">编号</button>
+    <button type="button" onclick="print()">打印</button>
+    <button type="button" onclick="highlightAllCodeBlocks()">代码高亮</button>
   </div>
 
   <div id="saveDialogMask" class="save-dialog-mask" onclick="closeSaveDialog(event)">
@@ -1678,10 +1776,27 @@
   let suppressWindowDirty = false;
   let draggedWindowTab = null;
   const highlightTimers = new WeakMap();
+  // 撤销/重做相关
+  let isUndoRedo = false;
+  const UNDO_STACK_LIMIT = 100;
 
   document.addEventListener('pointerdown', (event) => {
     lastPointerPosition = { x: event.clientX, y: event.clientY };
   }, true);
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (target && target.closest && target.closest('#otherToolsButton, #otherToolsCard')) return;
+    hideOtherToolsCard();
+  });
+
+  window.addEventListener('resize', () => {
+    const button = document.getElementById('otherToolsButton');
+    const card = document.getElementById('otherToolsCard');
+    if (button && card && card.classList.contains('show')) {
+      positionOtherToolsCard(button, card);
+    }
+  });
 
   window.addEventListener('pointerdown', (event) => {
     const close = event.target && event.target.closest && event.target.closest('.window-tab-close');
@@ -1706,6 +1821,71 @@
     }
   }
 
+  function toggleOtherToolsCard(event = null) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    if (toolbarReorderMode) {
+      setStatus('排序模式中：拖动按钮调整顺序，点“完成排序”退出');
+      return;
+    }
+
+    const button = document.getElementById('otherToolsButton');
+    const card = document.getElementById('otherToolsCard');
+    if (!button || !card) return;
+
+    if (card.classList.contains('show')) {
+      hideOtherToolsCard();
+      return;
+    }
+
+    card.classList.add('show');
+    button.setAttribute('aria-expanded', 'true');
+    positionOtherToolsCard(button, card);
+    setStatus('已打开其他工具');
+  }
+
+  function hideOtherToolsCard() {
+    const button = document.getElementById('otherToolsButton');
+    const card = document.getElementById('otherToolsCard');
+    if (!card) return;
+
+    card.classList.remove('show');
+    card.style.visibility = '';
+
+    if (button) {
+      button.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function positionOtherToolsCard(button, card) {
+    const margin = 10;
+    const gap = 8;
+
+    card.style.visibility = 'hidden';
+    card.style.left = '0px';
+    card.style.top = '0px';
+
+    const buttonRect = button.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+
+    let x = buttonRect.left;
+    let y = buttonRect.bottom + gap;
+
+    if (y + cardRect.height > window.innerHeight - margin) {
+      y = buttonRect.top - cardRect.height - gap;
+    }
+
+    x = Math.max(margin, Math.min(x, window.innerWidth - cardRect.width - margin));
+    y = Math.max(margin, Math.min(y, window.innerHeight - cardRect.height - margin));
+
+    card.style.left = x + 'px';
+    card.style.top = y + 'px';
+    card.style.visibility = 'visible';
+  }
+
   function toggleToolbarReorder(event) {
     if (event) {
       event.preventDefault();
@@ -1717,6 +1897,7 @@
 
   function setToolbarReorderMode(enabled) {
     toolbarReorderMode = enabled;
+    hideOtherToolsCard();
 
     const toolbar = document.querySelector('.toolbar');
     const toggleButton = document.getElementById('toolbarReorderButton');
@@ -1757,7 +1938,7 @@
 
   function getToolbarButtonKey(button) {
     if (!button) return '';
-    return button.id || button.getAttribute('onclick') || button.textContent.trim();
+    return button.dataset.toolbarKey || button.id || button.getAttribute('onclick') || button.textContent.trim();
   }
 
   function saveToolbarOrder() {
@@ -1977,7 +2158,9 @@
       html: page.innerHTML,
       dirty: false,
       filePath: '',
-      sourceFormat: 'html'
+      sourceFormat: 'html',
+      undoStack: [],
+      redoStack: []
     }];
 
     activeWindowId = noteWindows[0].id;
@@ -2101,7 +2284,9 @@
       html: '',
       dirty: false,
       filePath: '',
-      sourceFormat: 'html'
+      sourceFormat: 'html',
+      undoStack: [],
+      redoStack: []
     };
 
     noteWindows.push(item);
@@ -2621,7 +2806,7 @@
 
     window.setTimeout(() => {
       flash.remove();
-    }, 760);
+    }, 1650);
   }
 
   function flashExtractedTitleTarget(element) {
@@ -2631,7 +2816,7 @@
 
     window.setTimeout(() => {
       element.classList.remove('title-jump-flash');
-    }, 700);
+    }, 1650);
   }
 
   function getPointerFromEvent(event) {
@@ -2711,6 +2896,8 @@
   function removeTable(table) {
     if (!table || !table.parentNode) return;
 
+    saveUndoSnapshot();
+
     const marker = document.createTextNode('\u200B');
     const parent = table.parentNode;
     const next = table.nextSibling;
@@ -2734,6 +2921,7 @@
 
     savedPageRange = range.cloneRange();
     focusPage();
+    markActiveWindowDirty();
   }
 
   function deleteActiveTable() {
@@ -2909,12 +3097,17 @@
   function setSelectedImageWidth(percent) {
     if (!selectedImageBox) return;
 
+    if (!imageResizeState) {
+      saveUndoSnapshot();
+    }
+
     const value = Math.max(10, Math.min(100, Math.round(Number(percent) || 100)));
     selectedImageBox.style.width = value + '%';
 
     const label = document.getElementById('imageSizeValue');
     if (label) label.textContent = value + '%';
 
+    markActiveWindowDirty();
     setStatus('已调整图片大小，未保存');
   }
 
@@ -2925,6 +3118,7 @@
     event.stopPropagation();
 
     selectImageBox(box, event);
+    saveUndoSnapshot();
 
     imageResizeState = {
       box,
@@ -2962,6 +3156,8 @@
     const box = selectedImageBox || page.querySelector('.image-box.selected');
     if (!box) return;
 
+    saveUndoSnapshot();
+
     const marker = document.createTextNode('\u200B');
     const parent = box.parentNode;
     const next = box.nextSibling;
@@ -2991,20 +3187,139 @@
 
     setStatus('已删除图片，未保存');
     focusPage();
+    markActiveWindowDirty();
   }
 
   function focusPage() {
     page.focus();
   }
 
+  // ==================== 撤销/重做机制 ====================
+
+  function ensureUndoStacks(active) {
+    if (!active) return false;
+    if (!active.undoStack) active.undoStack = [];
+    if (!active.redoStack) active.redoStack = [];
+    return true;
+  }
+
+  function getUndoSnapshot() {
+    return {
+      html: page.innerHTML,
+      caretOffset: getCaretOffset(page),
+      timestamp: Date.now()
+    };
+  }
+
+  function pushUndoStack(active, snapshot) {
+    const last = active.undoStack[active.undoStack.length - 1];
+    if (last && last.html === snapshot.html) return false;
+
+    active.undoStack.push(snapshot);
+
+    if (active.undoStack.length > UNDO_STACK_LIMIT) {
+      active.undoStack.shift();
+    }
+
+    return true;
+  }
+
+  function restoreUndoSnapshot(snapshot, statusText) {
+    if (!snapshot) return;
+
+    isUndoRedo = true;
+
+    try {
+      page.innerHTML = snapshot.html;
+      normalizeOldCodeBlocks();
+      wrapLooseImages();
+      highlightAllCodeBlocks(false);
+      setCaretOffset(page, Math.min(snapshot.caretOffset, page.textContent.length));
+      savePageSelection();
+      markActiveWindowDirty();
+      setStatus(statusText);
+    } finally {
+      isUndoRedo = false;
+    }
+  }
+
+  function getDifferentSnapshot(stack, currentHtml) {
+    while (stack.length) {
+      const snapshot = stack.pop();
+      if (snapshot && snapshot.html !== currentHtml) {
+        return snapshot;
+      }
+    }
+
+    return null;
+  }
+
+  // 在内容变更前保存撤销快照
+  function saveUndoSnapshot() {
+    if (isUndoRedo || suppressWindowDirty) return;
+
+    const active = getActiveWindow();
+    if (!ensureUndoStacks(active)) return;
+
+    const saved = pushUndoStack(active, getUndoSnapshot());
+
+    if (saved) {
+      active.redoStack = [];
+    }
+  }
+
+  // 撤销
+  function undo() {
+    const active = getActiveWindow();
+    if (!ensureUndoStacks(active) || active.undoStack.length === 0) {
+      setStatus('没有可撤销的操作');
+      return;
+    }
+
+    const current = getUndoSnapshot();
+    const snapshot = getDifferentSnapshot(active.undoStack, current.html);
+
+    if (!snapshot) {
+      setStatus('没有可撤销的操作');
+      return;
+    }
+
+    active.redoStack.push(current);
+    restoreUndoSnapshot(snapshot, '已撤销');
+  }
+
+  // 重做
+  function redo() {
+    const active = getActiveWindow();
+    if (!ensureUndoStacks(active) || active.redoStack.length === 0) {
+      setStatus('没有可重做的操作');
+      return;
+    }
+
+    const current = getUndoSnapshot();
+    const snapshot = getDifferentSnapshot(active.redoStack, current.html);
+
+    if (!snapshot) {
+      setStatus('没有可重做的操作');
+      return;
+    }
+
+    pushUndoStack(active, current);
+    restoreUndoSnapshot(snapshot, '已重做');
+  }
+
+  // ==================== 撤销/重做机制结束 ====================
+
   function cmd(name, value = null) {
-    focusPage();
+    restorePageSelection();
+    saveUndoSnapshot();
     document.execCommand(name, false, value);
     setStatus('已修改，未保存');
   }
 
   function insertNodeAtCursor(node) {
     restorePageSelection();
+    saveUndoSnapshot();
     const selection = window.getSelection();
 
     if (!selection || selection.rangeCount === 0) {
@@ -3032,12 +3347,14 @@
 
   function insertHtmlAtCursor(html) {
     restorePageSelection();
+    saveUndoSnapshot();
     document.execCommand('insertHTML', false, html);
     savePageSelection();
     setStatus('已修改，未保存');
   }
 
   function insertPlainLineBreak() {
+    saveUndoSnapshot();
     document.execCommand('insertLineBreak');
   }
 
@@ -3202,12 +3519,79 @@
     }
   });
 
+  function isPageEditTarget(target) {
+    const el = getClosestElementFromNode(target);
+    return Boolean(el && (el === page || page.contains(el)));
+  }
+
+  function handleUndoRedoShortcut(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+    const key = event.key.toLowerCase();
+    const isUndoShortcut = key === 'z' && !event.shiftKey;
+    const isRedoShortcut = key === 'y' || (key === 'z' && event.shiftKey);
+
+    if (!isUndoShortcut && !isRedoShortcut) return;
+    if (!isPageEditTarget(event.target)) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    if (isUndoShortcut) {
+      undo();
+    } else {
+      redo();
+    }
+  }
+
+  document.addEventListener('keydown', handleUndoRedoShortcut, true);
+
+  page.addEventListener('beforeinput', (event) => {
+    if (!isPageEditTarget(event.target)) return;
+
+    const inputType = String(event.inputType || '');
+
+    if (inputType === 'historyUndo' || inputType === 'historyRedo') {
+      event.preventDefault();
+
+      if (inputType === 'historyUndo') {
+        undo();
+      } else {
+        redo();
+      }
+
+      return;
+    }
+
+    saveUndoSnapshot();
+  });
+
   page.addEventListener('keydown', (event) => {
     const selection = window.getSelection();
     const anchor = selection && selection.anchorNode;
     const el = getClosestElementFromNode(anchor);
     const inCode = el && el.closest && el.closest('.code-block code');
     const inTable = el && el.closest && el.closest('table');
+
+    // 撤销：Ctrl+Z
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      undo();
+      return;
+    }
+
+    // 重做：Ctrl+Y 或 Ctrl+Shift+Z
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      redo();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      redo();
+      return;
+    }
 
     if ((event.key === 'Backspace' || event.key === 'Delete') && inCode && inCode.textContent.trim() === '') {
       event.preventDefault();
@@ -3227,6 +3611,7 @@
       event.preventDefault();
 
       if (inCode) {
+        saveUndoSnapshot();
         document.execCommand('insertText', false, '\n');
         scheduleHighlight(inCode);
       } else {
@@ -3244,6 +3629,7 @@
     if (event.key === 'Tab') {
       if (inCode) {
         event.preventDefault();
+        saveUndoSnapshot();
         document.execCommand('insertText', false, '    ');
         scheduleHighlight(inCode);
       }
@@ -3284,6 +3670,7 @@
     if (inCode) {
       event.preventDefault();
       const text = event.clipboardData.getData('text/plain');
+      saveUndoSnapshot();
       document.execCommand('insertText', false, text);
       scheduleHighlight(inCode);
       return;
@@ -3460,6 +3847,9 @@
       active.dirty = Boolean(result.dirty);
       active.filePath = result.filePath || '';
       active.sourceFormat = result.sourceFormat || 'html';
+      // 初始化撤销/重做栈
+      active.undoStack = [];
+      active.redoStack = [];
     }
 
     renderWindowTabs();
@@ -3773,14 +4163,56 @@
       html += '<tr>';
       for (let c = 0; c < cols; c++) {
         html += r === 0
-          ? '<th>标题</th>'
-          : '<td><br></td>';
+          ? '<th style="text-align: left">标题</th>'
+          : '<td style="text-align: left"><br></td>';
       }
       html += '</tr>';
     }
     html += '</tbody></table><br>';
 
     insertHtmlAtCursor(html);
+  }
+
+  function setTableCellAlign(align) {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const anchor = selection.anchorNode;
+    const el = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement);
+    const cell = el && el.closest && (el.closest('th') || el.closest('td'));
+
+    if (!cell) {
+      setStatus('请先点击表格单元格');
+      return;
+    }
+
+    // 获取当前表格
+    const table = cell.closest('table');
+    if (!table) return;
+
+    saveUndoSnapshot();
+
+    // 获取选区内的所有单元格
+    const range = selection.getRangeAt(0);
+    const cells = table.querySelectorAll('th, td');
+
+    let changed = 0;
+    cells.forEach(c => {
+      // 检查单元格是否在选区内
+      if (range.intersectsNode(c)) {
+        c.style.textAlign = align;
+        changed++;
+      }
+    });
+
+    // 如果没有选区变化，只改当前单元格
+    if (changed === 0) {
+      cell.style.textAlign = align;
+      changed = 1;
+    }
+
+    markActiveWindowDirty();
+    setStatus('已设置 ' + changed + ' 个单元格' + (align === 'left' ? '左' : align === 'center' ? '居中' : '右') + '对齐，未保存');
   }
 
   function insertCodeBlock(event) {
@@ -4257,6 +4689,8 @@
 
   function scheduleHighlight(code) {
     if (!code) return;
+    // 撤销/重做期间暂停高亮，避免破坏撤销栈
+    if (isUndoRedo) return;
 
     const oldTimer = highlightTimers.get(code);
     if (oldTimer) clearTimeout(oldTimer);
@@ -4337,6 +4771,8 @@
     const block = code && code.closest('.code-block');
     if (!block) return;
 
+    saveUndoSnapshot();
+
     const marker = document.createTextNode('\u200B');
     const parent = block.parentNode;
     const next = block.nextSibling;
@@ -4358,6 +4794,7 @@
     selection.addRange(range);
 
     focusPage();
+    markActiveWindowDirty();
   }
 
   function placeCaretAtEnd(element) {
@@ -4695,6 +5132,15 @@
   initToolbarReorder();
   initWindowBar();
   updateScrollToggleButton();
+
+  // 监听从命令行传入的文件（右键"打开方式"选择 exe）
+  if (window.electronAPI && window.electronAPI.onOpenFilesFromCommandLine) {
+    window.electronAPI.onOpenFilesFromCommandLine((files) => {
+      if (files && files.length > 0) {
+        importFilesToWindows(files);
+      }
+    });
+  }
 
   document.querySelector('.toolbar').addEventListener('mousedown', () => {
     savePageSelection();
