@@ -1,0 +1,85 @@
+<UserControl
+    x:Class="ZcText.Views.DrawingBoardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ZcText.Views">
+
+    <Grid Background="{ThemeResource AppSurfaceBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部工具栏 -->
+        <Border
+            Grid.Row="0"
+            Background="{ThemeResource AppCardBackgroundBrush}"
+            BorderBrush="{ThemeResource AppDividerBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="6,4">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+
+                <!-- 铅笔工具 -->
+                <ToggleButton
+                    x:Name="PencilButton"
+                    IsChecked="{x:Bind ViewModel.IsPencilTool, Mode=OneWay}"
+                    Click="OnToolButtonClick"
+                    Style="{StaticResource DrawingToolToggleButtonStyle}"
+                    ToolTipService.ToolTip="铅笔">
+                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                </ToggleButton>
+
+                <!-- 直线工具 -->
+                <ToggleButton
+                    x:Name="LineButton"
+                    IsChecked="{x:Bind ViewModel.IsLineTool, Mode=OneWay}"
+                    Click="OnToolButtonClick"
+                    Style="{StaticResource DrawingToolToggleButtonStyle}"
+                    ToolTipService.ToolTip="直线">
+                    <FontIcon Glyph="&#xE879;" FontSize="14" />
+                </ToggleButton>
+
+                <!-- 橡皮工具 -->
+                <ToggleButton
+                    x:Name="EraserButton"
+                    IsChecked="{x:Bind ViewModel.IsEraserTool, Mode=OneWay}"
+                    Click="OnToolButtonClick"
+                    Style="{StaticResource DrawingToolToggleButtonStyle}"
+                    ToolTipService.ToolTip="橡皮">
+                    <FontIcon Glyph="&#xE75C;" FontSize="14" />
+                </ToggleButton>
+
+                <!-- 垂直分隔线 -->
+                <Border Style="{StaticResource VerticalDividerStyle}" Margin="4,4" />
+
+                <!-- 清除按钮 -->
+                <Button
+                    Style="{StaticResource ToolbarButtonStyle}"
+                    Command="{x:Bind ViewModel.ClearCanvasCommand}"
+                    ToolTipService.ToolTip="清除画板">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                </Button>
+
+                <!-- 收起按钮 -->
+                <Button
+                    Style="{StaticResource ToolbarButtonStyle}"
+                    Command="{x:Bind ViewModel.CloseBoardCommand}"
+                    ToolTipService.ToolTip="收起画板">
+                    <FontIcon Glyph="&#xE711;" FontSize="14" />
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+        <!-- 绘图区域 -->
+        <Canvas
+            x:Name="DrawingCanvas"
+            Grid.Row="1"
+            Background="Transparent"
+            PointerPressed="DrawingCanvas_PointerPressed"
+            PointerMoved="DrawingCanvas_PointerMoved"
+            PointerReleased="DrawingCanvas_PointerReleased"
+            PointerCaptureLost="DrawingCanvas_PointerCaptureLost" />
+
+    </Grid>
+</UserControl>

@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="ZcText.Controls.DocumentMinimap"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ZcText.Controls"
+    xmlns:models="using:ZcText.Models">
+
+    <Border Style="{StaticResource MinimapStyle}">
+        <Grid>
+            <!-- 缩略图绘制区 -->
+            <Canvas
+                x:Name="MinimapCanvas"
+                Background="Transparent"
+                SizeChanged="OnMinimapSizeChanged"
+                PointerMoved="OnPointerMoved"
+                PointerPressed="OnPointerPressed"
+                PointerExited="OnPointerExited" />
+
+            <!-- 视口指示器（半透明圆角矩形） -->
+            <Border
+                x:Name="ViewportIndicator"
+                Background="{ThemeResource MinimapViewportBrush}"
+                Opacity="0.3"
+                CornerRadius="3"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Visibility="Collapsed" />
+
+            <!-- 标题预览浮窗使用 Popup，避免被 32px 缩略栏裁切 -->
+            <Popup
+                x:Name="PreviewPopup"
+                IsLightDismissEnabled="False">
+                <local:MinimapPreviewFlyout
+                    x:Name="PreviewFlyout"
+                    Visibility="Collapsed" />
+            </Popup>
+        </Grid>
+    </Border>
+
+</UserControl>

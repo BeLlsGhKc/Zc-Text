@@ -1,0 +1,48 @@
+<UserControl
+    x:Class="ZcText.Views.TabStripView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ZcText.Views">
+
+    <!-- 使用透明背景，让 Mica 背景透过来 -->
+    <Grid Style="{StaticResource TabBarContainerStyle}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 标签列表 -->
+        <TabView
+            x:Name="TabStrip"
+            Grid.Column="0"
+            IsAddTabButtonVisible="True"
+            AddTabButtonClick="OnAddTab"
+            TabCloseRequested="OnTabClose" />
+
+        <!-- 垂直分隔线 -->
+        <Border
+            Grid.Column="1"
+            Style="{StaticResource VerticalDividerStyle}" />
+
+        <!-- 菜单栏 -->
+        <CommandBar
+            x:Name="MainCommandBar"
+            Grid.Column="2"
+            DefaultLabelPosition="Right">
+            <AppBarButton Icon="OpenFile" Label="打开" Click="OnOpenFile" />
+            <AppBarButton Icon="Save" Label="保存" Click="OnSaveFile" />
+            <AppBarButton Label="另存为" Click="OnSaveAs">
+                <AppBarButton.Icon>
+                    <FontIcon Glyph="&#xE792;" />
+                </AppBarButton.Icon>
+            </AppBarButton>
+            <AppBarButton Label="画板" Command="{Binding ToggleDrawingBoardCommand}" ToolTipService.ToolTip="画板">
+                <AppBarButton.Icon>
+                    <FontIcon Glyph="&#xE70F;" />
+                </AppBarButton.Icon>
+            </AppBarButton>
+        </CommandBar>
+    </Grid>
+
+</UserControl>

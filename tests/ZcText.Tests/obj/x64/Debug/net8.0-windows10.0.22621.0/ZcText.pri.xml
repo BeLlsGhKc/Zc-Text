@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PriInfo>
+	<ResourceMap name="ZcText" version="1.0" primary="true">
+		<Qualifiers/>
+		<ResourceMapSubtree name="Files">
+			<NamedResource name="App.xbf" uri="ms-resource://ZcText/Files/App.xbf">
+				<Candidate type="Path">
+					<Value>App.xbf</Value>
+				</Candidate>
+			</NamedResource>
+			<NamedResource name="MainWindow.xbf" uri="ms-resource://ZcText/Files/MainWindow.xbf">
+				<Candidate type="Path">
+					<Value>MainWindow.xbf</Value>
+				</Candidate>
+			</NamedResource>
+			<ResourceMapSubtree name="Controls">
+				<NamedResource name="DocumentMinimap.xbf" uri="ms-resource://ZcText/Files/Controls/DocumentMinimap.xbf">
+					<Candidate type="Path">
+						<Value>Controls\DocumentMinimap.xbf</Value>
+					</Candidate>
+				</NamedResource>
+				<NamedResource name="MinimapPreviewFlyout.xbf" uri="ms-resource://ZcText/Files/Controls/MinimapPreviewFlyout.xbf">
+					<Candidate type="Path">
+						<Value>Controls\MinimapPreviewFlyout.xbf</Value>
+					</Candidate>
+				</NamedResource>
+			</ResourceMapSubtree>
+			<ResourceMapSubtree name="Themes">
+				<NamedResource name="Colors.xbf" uri="ms-resource://ZcText/Files/Themes/Colors.xbf">
+					<Candidate type="Path">
+						<Value>Themes\Colors.xbf</Value>
+					</Candidate>
+				</NamedResource>
+				<NamedResource name="Controls.xbf" uri="ms-resource://ZcText/Files/Themes/Controls.xbf">
+					<Candidate type="Path">
+						<Value>Themes\Controls.xbf</Value>
+					</Candidate>
+				</NamedResource>
+			</ResourceMapSubtree>
+			<ResourceMapSubtree name="Views">
+				<NamedResource name="DrawingBoardView.xbf" uri="ms-resource://ZcText/Files/Views/DrawingBoardView.xbf">
+					<Candidate type="Path">
+						<Value>Views\DrawingBoardView.xbf</Value>
+					</Candidate>
+				</NamedResource>
+				<NamedResource name="EditorView.xbf" uri="ms-resource://ZcText/Files/Views/EditorView.xbf">
+					<Candidate type="Path">
+						<Value>Views\EditorView.xbf</Value>
+					</Candidate>
+				</NamedResource>
+				<NamedResource name="StatusBarView.xbf" uri="ms-resource://ZcText/Files/Views/StatusBarView.xbf">
+					<Candidate type="Path">
+						<Value>Views\StatusBarView.xbf</Value>
+					</Candidate>
+				</NamedResource>
+				<NamedResource name="TabStripView.xbf" uri="ms-resource://ZcText/Files/Views/TabStripView.xbf">
+					<Candidate type="Path">
+						<Value>Views\TabStripView.xbf</Value>
+					</Candidate>
+				</NamedResource>
+			</ResourceMapSubtree>
+		</ResourceMapSubtree>
+	</ResourceMap>
+</PriInfo>
