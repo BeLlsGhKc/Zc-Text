@@ -1,0 +1,54 @@
+﻿<Window
+    x:Class="ZcText.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ZcText"
+    xmlns:views="using:ZcText.Views"
+    Title="Zc-Text">
+
+    <Grid Style="{StaticResource RootLayoutStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏拖拽区域 -->
+        <Grid
+            Grid.Row="0"
+            Height="32"
+            Padding="12,0"
+            Background="Transparent">
+            <TextBlock
+                Text="Zc-Text"
+                FontSize="12"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource AppTextFillSecondaryBrush}"
+                IsHitTestVisible="False" />
+        </Grid>
+
+        <!-- 标签栏 -->
+        <views:TabStripView Grid.Row="1" />
+
+        <!-- 标签栏底部分隔线 -->
+        <Border
+            Grid.Row="2"
+            Style="{StaticResource TabBarDividerStyle}" />
+
+        <!-- 主编辑区 -->
+        <views:EditorView Grid.Row="3" />
+
+        <!-- 状态栏底部分隔线 -->
+        <Border
+            Grid.Row="4"
+            Style="{StaticResource DividerStyle}" />
+
+        <!-- 状态栏 -->
+        <views:StatusBarView Grid.Row="5" />
+    </Grid>
+
+</Window>
+

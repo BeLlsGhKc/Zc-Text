@@ -1,111 +1,69 @@
-# Zc-Text V2.0
+# Zc-Text
 
-Zc-Text，基于 Electron 构建的桌面富文本笔记工具。
-
-当前版本：V2.0
+Win11 原生风格的文本编辑器，支持 `=-=` 标题识别和页面缩略滚动条。
 
 ## 功能特性
 
-### 核心编辑
-- 富文本编辑，支持所见即所得
-- 多窗口/标签页管理，支持拖拽排序
-- 实时保存状态提示
-- 支持 `ctrl+z` 撤销、`ctrl+y` / `ctrl+shift+z` 重做
+- ✅ Win11 记事本风格界面
+- ✅ 多标签页编辑
+- ✅ 打开/保存 `.txt`, `.md`, `.log`, 代码文件
+- ✅ `=-=` 标题自动识别
+- ✅ 页面缩略滚动条
+- ✅ 点击标题跳转
+- ✅ 鼠标悬停预览
+- ✅ 滚动/跳转动画效果
+- ✅ 浅色/深色主题
 
-### 内容插入
-- 表格插入（自定义行列数）
-- 表格文字支持左对齐、居中、右对齐，默认左对齐
-- 图片插入（支持拖拽调整大小）
-- 代码块插入（支持 13 种语言高亮）
-  - Python, SQL, Shell, INI, JSON, JavaScript
-  - HTML, CSS, Java, C, C++, Go, Rust
-- 表格内代码块默认左对齐
+## 技术栈
 
-### 格式化工具
-- 粗体、下划线、删除线
-- 有序列表、无序列表
-- 标题导航（扫描 `=-=` 标记的标题），跳转后目标标题会有缓动提醒
-- 「其他」工具包：收纳列表、编号、打印、代码高亮
-
-### 文件操作
-- 保存为 HTML 文件
-- 打开 HTML/TXT/MD 及多种代码文件
-- 支持 Windows「打开方式」选择 `Zc-Text.exe` 直接打开文本类文件
-- 导出/打印功能
-
-### 界面特性
-- 工具栏按钮自定义排序
-- 现代化毛玻璃 UI 设计
-- 响应式布局，支持窗口缩放
-- 默认窗口尺寸调整为 `1360 x 900`
-- 快捷键支持（`ctrl+s` 保存、`ctrl+w` 关闭窗口等）
-
-## V2.0 更新
-
-- 修复 Windows「打开方式」选择 exe 后文件没有导入的问题。
-- 加强撤销/重做机制，覆盖正文输入、代码块、表格、图片和工具按钮操作。
-- 优化标题导航跳转提醒，目标标题缓慢上弹、停留后回落。
-- 增加表格单元格对齐控制，默认左对齐。
-- 将列表、编号、打印、代码高亮收纳到「其他」工具包弹出卡片。
-- 加大软件默认打开尺寸。
-
-## 快速开始
-
-### 开发模式
-
-```bash
-cd build
-npm install
-npm start
-```
-
-### 构建可执行文件
-
-```bash
-cd build
-npm run build
-```
-
-构建产物位于 `build/dist/Zc-Text.exe`。
+- C# + .NET 8
+- WinUI 3 / Windows App SDK
+- CommunityToolkit.Mvvm
 
 ## 项目结构
 
 ```
-Zc-Text/
-├── Code/
-│   └── Zc-Text.html          # 核心 HTML 文件（包含全部前端代码）
-├── ICO/
-│   └── 雾蒙蒙宇宙第一美女.ico  # 应用图标
-├── build/
-│   ├── main.js                # Electron 主进程
-│   ├── preload.js             # 预加载脚本
-│   ├── index.html             # 构建用 HTML
-│   ├── package.json           # 项目配置
-│   └── dist/                  # 构建产物
-├── Zc-Text.exe                # 便携版可执行文件
-└── README.md
+src/ZcText/
+├── Views/          # 页面视图
+├── Controls/       # 自定义控件
+├── Models/         # 数据模型
+├── Services/       # 业务服务
+├── ViewModels/     # 视图模型
+├── Themes/         # 主题资源
+└── Utils/          # 工具类
 ```
 
-## 技术栈
+## 开发环境
 
-- **前端**: 原生 HTML/CSS/JavaScript，无框架依赖
-- **桌面框架**: Electron 35.x
-- **构建工具**: electron-builder 26.x
+- Visual Studio 2022
+- .NET 8 SDK
+- Windows App SDK 1.5
 
-## 使用说明
+## 构建运行
 
-1. **新建窗口**: 点击标签栏的 `+` 按钮
-2. **切换窗口**: 点击标签页或使用快捷键
-3. **保存文件**: 点击工具栏「保存」或按 `Ctrl+S`
-4. **插入代码块**: 点击工具栏「代码块」，选择语言后插入
-5. **标题导航**: 使用 `=-=` 标记标题，点击「标题导航」按钮快速跳转
-6. **其他工具**: 点击「其他」打开工具包，再选择列表、编号、打印或代码高亮
-7. **调整工具栏**: 点击「调整」按钮进入排序模式，拖拽调整按钮位置
+```bash
+dotnet build src/ZcText/ZcText.csproj
+dotnet run --project src/ZcText/ZcText.csproj
+```
 
-## 许可证
+## 运行测试
 
-MIT License
+```bash
+dotnet test tests/ZcText.Tests/ZcText.Tests.csproj
+```
 
-## 作者
+## 标题语法
 
-Bells
+使用 `=-=` 开头的行作为标题：
+
+```
+=-= 第一章 介绍
+这是第一章的内容...
+
+=-= 第二章 详细说明
+这是第二章的内容...
+```
+
+## 旧版本
+
+旧的 Electron 版本保留在 `legacy-electron/` 目录。
