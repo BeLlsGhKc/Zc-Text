@@ -1,0 +1,17 @@
+{
+  "current_id": "12a0d5fa-4d31-4afe-b731-175e76bf245a",
+  "notes": [
+    {
+      "id": "12a0d5fa-4d31-4afe-b731-175e76bf245a",
+      "title": "示例笔记",
+      "content": "=-= Redis\nRedis 是内存数据库，常用于缓存、排行榜、分布式锁、消息队列等场景。\n这里可以记录 Redis 命令、持久化、主从复制和集群相关内容。\n\n=-= Docker\nDocker 用来打包应用运行环境。可以把 Python 服务、依赖包、模型文件一起放进镜像。\n这里可以记录 Dockerfile、docker compose、镜像构建和部署流程。\n\n=-= K8s\nKubernetes 用来做容器编排，核心对象包括 Pod、Deployment、Service、Ingress 等。\n这里可以记录 kubeadm、Helm、Harbor、containerd 相关知识。\n\n=-= BERT\nBERT 是基于 Transformer Encoder 的预训练语言模型，常用于文本分类、问答、序列标注等 NLP 任务。\n这里可以记录 tokenizer、input_ids、attention_mask、pooler_output、量化和部署。\n\n普通内容不会生成左侧锚点。\n只有单独一行以 =-= 开头，才会生成左侧短横线和预览卡片。\n",
+      "formats": {
+        "bold": [],
+        "strike": []
+      },
+      "created_at": 1783678727396,
+      "updated_at": 1783678733723
+    }
+  ],
+  "sidebar_width": 170
+}
